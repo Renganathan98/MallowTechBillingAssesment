@@ -1,0 +1,43 @@
+{% extends "billing/base.html" %}
+{% block title %}{{ title }} — BillFlow{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ title }}</h1>
+</div>
+
+<div class="mx-auto max-w-xl">
+    <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-gray-200/60">
+        <form method="post">
+            {% csrf_token %}
+            <div class="space-y-5">
+                {% for field in form %}
+                <div>
+                    <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1.5">
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}
+                    <p class="mt-1 text-xs text-gray-400">{{ field.help_text }}</p>
+                    {% endif %}
+                    {% if field.errors %}
+                    <p class="mt-1.5 text-xs text-red-600">{{ field.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="mt-8 flex items-center gap-3">
+                <button type="submit"
+                    class="rounded-xl bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">
+                    {% if product %}Update Product{% else %}Create Product{% endif %}
+                </button>
+                <a href="{% url 'billing:product_list' %}"
+                    class="rounded-xl bg-gray-100 px-6 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-200">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

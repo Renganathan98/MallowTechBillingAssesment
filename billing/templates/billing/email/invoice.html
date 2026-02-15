@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Summary</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #000;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        table.main-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            font-size: 13px;
+        }
+
+        table.main-table th,
+        table.main-table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        table.main-table th {
+            background-color: #f9f9f9;
+            font-weight: bold;
+        }
+
+        /* Email-safe utility classes */
+        .text-right {
+            text-align: right;
+        }
+
+        .font-bold {
+            font-weight: bold;
+        }
+
+        .text-gray {
+            color: #666;
+        }
+
+        .mb-4 {
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Billing Summary</h1>
+    </div>
+
+    <!-- Customer Info Table -->
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" style="margin-bottom: 30px;">
+        <tr>
+            <td width="150" style="font-weight: bold; vertical-align: top;">Customer Email</td>
+            <td>
+                <div>{{ transaction.customer_email }}</div>
+                <div style="font-size: 12px; color: #666; margin-top: 4px;">Email Collected in the previous page</div>
+            </td>
+        </tr>
+    </table>
+
+    <div style="font-weight:bold; margin-bottom:10px;">Bill section</div>
+
+    <!-- Line Items Table -->
+    <table class="main-table" width="100%" border="1" cellspacing="0" cellpadding="0">
+        <thead>
+            <tr>
+                <th>Product ID</th>
+                <th>Unit Price</th>
+                <th>Quantity</th>
+                <th>Purchase Price</th>
+                <th>Tax % for item</th>
+                <th>Tax payable for item</th>
+                <th>Total price of the item</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in line_items %}
+            <tr>
+                <td>{{ item.product_id_snapshot }}</td>
+                <td>{{ item.unit_price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.line_subtotal }}</td>
+                <td>{{ item.tax_percentage }}%</td>
+                <td>{{ item.line_tax }}</td>
+                <td>{{ item.line_total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Summary Section (Right Aligned via Table) -->
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" style="margin-bottom: 20px;">
+        <tr>
+            <td align="right">
+                <table border="0" cellspacing="0" cellpadding="4" style="width: auto; font-size: 14px;">
+                    <tr>
+                        <td style="text-align: right; font-weight: bold; padding-right: 20px;">Total price without tax:
+                        </td>
+                        <td style="text-align: right; width: 100px;">{{ transaction.subtotal }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: right; font-weight: bold; padding-right: 20px;">Total tax payable:</td>
+                        <td style="text-align: right;">{{ transaction.tax_total }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: right; font-weight: bold; padding-right: 20px;">Net price of the
+                            purchased item:</td>
+                        <td style="text-align: right;">{{ transaction.total_amount }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: right; font-weight: bold; padding-right: 20px;">Rounded down value of the
+                            purchased items net price:</td>
+                        <td style="text-align: right;">{{ transaction.rounded_total }}.00</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: right; font-weight: bold; padding-right: 20px;">Balance payable to the
+                            customer:</td>
+                        <td style="text-align: right;">{{ transaction.change_amount }}</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <div style="border-top: 2px solid #000; margin-bottom: 30px;"></div>
+
+    <!-- Denomination Section (Right Aligned via Table) -->
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+            <td align="right">
+                <table border="0" cellspacing="0" cellpadding="2" style="width: auto; font-size: 14px;">
+                    <tr>
+                        <td colspan="2" style="text-align: right; font-weight: bold; padding-bottom: 10px;">Balance
+                            Denomination:</td>
+                    </tr>
+                    {% if transaction.change_amount > 0 %}
+                    {% for denom_value, denom_count in transaction.denomination_breakdown.items %}
+                    <tr>
+                        <td style="text-align: right; padding-right: 40px;">{{ denom_value }}</td>
+                        <td style="text-align: right;">{{ denom_count }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="2" style="text-align: right; color: #666;">No change</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </td>
+        </tr>
+    </table>
+
+</body>
+
+</html>

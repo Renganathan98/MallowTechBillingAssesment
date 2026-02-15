@@ -1,0 +1,111 @@
+{% extends "billing/base.html" %}
+{% block title %}Billing Summary — BillFlow{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl bg-white p-8 shadow-lg min-h-screen">
+
+    <!-- Header -->
+    <div class="mb-12 text-center">
+        <h1 class="text-2xl font-bold text-gray-900">Billing Summary</h1>
+    </div>
+
+    <!-- Customer Info -->
+    <div class="mb-8 flex items-start gap-12">
+        <div class="w-32 font-bold text-gray-900">Customer Email</div>
+        <div class="text-gray-600">{{ transaction.customer_email }}</div>
+    </div>
+
+    <!-- Bill Section -->
+    <div class="mb-12">
+        <div class="mb-2 font-bold text-gray-900">Bill section</div>
+        <div class="overflow-hidden border border-gray-300">
+            <table class="min-w-full divide-y divide-gray-300 text-sm">
+                <thead>
+                    <tr class="divide-x divide-gray-300 bg-gray-50">
+                        <th class="px-3 py-2 text-center font-medium text-gray-500">Product ID</th>
+                        <th class="px-3 py-2 text-center font-medium text-gray-500">Unit Price</th>
+                        <th class="px-3 py-2 text-center font-medium text-gray-500">Quantity</th>
+                        <th class="px-3 py-2 text-center font-medium text-gray-500">Purchase Price</th>
+                        <th class="px-3 py-2 text-center font-medium text-gray-500">Tax % for item</th>
+                        <th class="px-3 py-2 text-center font-medium text-gray-500">Tax payable for item</th>
+                        <th class="px-3 py-2 text-center font-medium text-gray-500">Total price of the item</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-300 bg-white">
+                    {% for item in line_items %}
+                    <tr class="divide-x divide-gray-300">
+                        <td class="px-3 py-2 text-center text-gray-500">{{ item.product_id_snapshot }}</td>
+                        <td class="px-3 py-2 text-center text-gray-500">{{ item.unit_price }}</td>
+                        <td class="px-3 py-2 text-center text-gray-500">{{ item.quantity }}</td>
+                        <td class="px-3 py-2 text-center text-gray-500">{{ item.line_subtotal }}</td>
+                        <td class="px-3 py-2 text-center text-gray-500">{{ item.tax_percentage }}%</td>
+                        <td class="px-3 py-2 text-center text-gray-500">{{ item.line_tax }}</td>
+                        <td class="px-3 py-2 text-center text-gray-500">{{ item.line_total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Summary Section -->
+    <div class="mb-12 flex justify-end">
+        <div class="w-full max-w-md space-y-2 text-right text-sm">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="font-bold text-gray-900">Total price without tax:</div>
+                <div class="text-gray-900">{{ transaction.subtotal }}</div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="font-bold text-gray-900">Total tax payable:</div>
+                <div class="text-gray-900">{{ transaction.tax_total }}</div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="font-bold text-gray-900">Net price of the purchased item:</div>
+                <div class="text-gray-900">{{ transaction.total_amount }}</div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="font-bold text-gray-900">Rounded down value of the purchased items net price:</div>
+                <div class="text-gray-900">{{ transaction.rounded_total }}.00</div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="font-bold text-gray-900">Balance payable to the customer:</div>
+                <div class="text-gray-900">{{ transaction.change_amount }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="border-t-2 border-gray-800 my-8"></div>
+
+    <!-- Denomination Section -->
+    <div class="mb-12 flex justify-end">
+        <div class="w-full max-w-xs text-right">
+            <div class="mb-4 font-bold text-gray-900">Balance Denomination:</div>
+            {% if transaction.change_amount > 0 %}
+            <div class="space-y-1 text-sm text-gray-900">
+                {% for denom_value, denom_count in transaction.denomination_breakdown.items %}
+                <div class="flex justify-end gap-12">
+                    <span class="font-medium">{{ denom_value }}:</span>
+                    <span>{{ denom_count }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-sm text-gray-500">No change dispense needed.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Actions (Hidden in Print) -->
+    <div class="no-print mt-12 flex justify-center gap-4">
+        <button onclick="window.print()"
+            class="rounded-lg bg-gradient-to-r from-brand-900 via-brand-800 to-brand-700 px-6 py-2.5 text-sm font-bold text-white shadow-lg hover:from-brand-800 hover:to-brand-900">
+            Print
+        </button>
+        <a href="{% url 'billing:billing_page' %}"
+            class="rounded-lg border border-gray-300 bg-white px-6 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+            New Bill
+        </a>
+    </div>
+
+</div>
+{% endblock %}
